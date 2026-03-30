@@ -1,0 +1,71 @@
+`timescale 1ns/1ns
+
+module testbench;
+
+    logic clk = 0;
+    logic rst = 1;
+
+    logic [7:0] clk_div = 4;
+    logic cpol = 0;
+    logic cpha = 0;
+
+    logic tx_wr;
+    logic [7:0] tx_data;
+    logic tx_full;
+
+    logic rx_rd;
+    logic [7:0] rx_data;
+    logic rx_empty;
+
+    logic sclk;
+    logic mosi;
+    logic miso = 0;
+    logic cs_n;
+
+    // Instantiate DUT
+    spi_master dut (
+        .clk(clk),
+        .rst(rst),
+        .clk_div(clk_div),
+        .cpol(cpol),
+        .cpha(cpha),
+        .tx_wr(tx_wr),
+        .tx_data(tx_data),
+        .tx_full(tx_full),
+        .rx_rd(rx_rd),
+        .rx_data(rx_data),
+        .rx_empty(rx_empty),
+        .sclk(sclk),
+        .mosi(mosi),
+        .miso(miso),
+        .cs_n(cs_n)
+    );
+  //dump file
+  initial begin
+  $dumpfile("dump.vcd");
+  $dumpvars(1);
+  end
+
+
+    // Clock generator
+    always #5 clk = ~clk;
+
+    initial begin
+        // Reset
+        tx_wr = 0;
+        rx_rd = 0;
+        #20 rst = 0;
+
+        // Send a byte
+        tx_data = 8'hA5;
+        tx_wr   = 1;
+        #10 tx_wr = 0;
+
+        // Wait for SPI transfer
+        #500;
+
+        $finish;
+    end
+
+endmodule
+
